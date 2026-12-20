@@ -48,17 +48,27 @@ Pour vérifier le projet sur l’ordinateur, lance `npx tsc --noEmit` et `npx ex
 | --- | --- |
 | `dreams` | Un rêve par identifiant. Elle contient les champs saisis, les dates de création et de modification, les personnages au format JSON et le texte utilisé par la recherche. |
 | `tags` | Un tag par identifiant, avec son libellé et sa version normalisée. La version normalisée est unique. |
-| `dream_tags` | Les paires `dream_id` et `tag_id`. Un rêve peut avoir plusieurs tags et un tag peut être associé à plusieurs rêves. |
+| `dream_tags` | Table de liaison. Sa clé primaire est la paire `dream_id` et `tag_id`, ce qui empêche d’associer deux fois le même tag à un rêve. |
+
+```mermaid
+erDiagram
+    dreams ||--o{ dream_tags : "possède des liens"
+    tags ||--o{ dream_tags : "est utilisé dans des liens"
+```
 
 ### Choix et difficultés
 
 - Le formulaire est réutilisé pour la création et la modification. Les écrans appellent le dépôt de données, qui exécute des requêtes paramétrées. La mise à jour d’un rêve et de ses tags se fait dans une seule transaction. À la suppression, SQLite retire les liens du rêve et les autres rêves gardent leurs tags partagés.
 - Pour retrouver un tag malgré des différences de casse ou d’accents, le dépôt compare son libellé normalisé. Par exemple, `VOL` réutilise le tag `vol` déjà enregistré. Le menu Tag propose uniquement les tags encore utilisés. Il revient à **Tous** si le tag sélectionné disparaît après une modification ou une suppression.
-- La confirmation de suppression est intégrée à l’écran pour fonctionner aussi dans le navigateur. Les essais sur iPhone dans Expo Go ont couvert la conservation des données après fermeture, la modification, la suppression, la recherche et les deux bonus.
+- La confirmation de suppression est intégrée à l’écran pour fonctionner aussi dans le navigateur. Pour le rappel, le même identifiant sert quand l’heure change, ce qui évite de programmer deux notifications quotidiennes.
+
+## Vérifications
+
+Les essais sur iPhone dans Expo Go ont couvert la conservation des données après fermeture, la modification, la suppression, la recherche et les deux bonus. Le démarrage a aussi été vérifié sur un clone propre après `npm install`. Les commandes TypeScript et ESLint passent.
 
 ## Captures d’écran
 
-Les captures ont été prises sur iPhone dans Expo Go.
+Les six premières vues montrent l’application sur iPhone dans Expo Go. Les deux dernières montrent la confirmation de suppression et le résultat d’un export dans le navigateur, avec un récit fictif.
 
 | Nouveau rêve en clair | Saisie d’un rêve en sombre |
 | --- | --- |
@@ -71,3 +81,7 @@ Les captures ont été prises sur iPhone dans Expo Go.
 | Modification d’un rêve | Réglage du rappel |
 | --- | --- |
 | <img src="docs/captures/modifier-reve.png" alt="Formulaire de modification prérempli" width="260"> | <img src="docs/captures/rappels.png" alt="Écran qui permet de choisir l’heure et d’activer le rappel quotidien" width="260"> |
+
+| Confirmation de suppression sur le web | Fichier texte obtenu après l’export |
+| --- | --- |
+| <img src="docs/captures/suppression-web.png" alt="Le formulaire affiche les boutons Annuler et Confirmer la suppression" width="260"> | <img src="docs/captures/export-web.png" alt="Fichier texte du journal contenant la date, le type, la tonalité, la clarté, les tags et le récit de démonstration" width="440"> |
