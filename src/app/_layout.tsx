@@ -1,18 +1,26 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+// src/app/_layout.tsx
+// Layout racine : ouvre la base SQLite puis affiche la pile de navigation.
+
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { DATABASE_NAME, migrateDatabase } from '@/data/database';
+import '@/lib/dream-reminders';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    // SQLiteProvider ouvre la base et exécute les migrations avant d'afficher l'app.
+    // Chaque écran récupère ensuite la base avec useSQLiteContext().
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase}>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="dream/[id]" options={{ title: 'Modifier le rêve' }} />
+        </Stack>
+      </ThemeProvider>
+    </SQLiteProvider>
   );
 }
